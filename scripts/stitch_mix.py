@@ -10,6 +10,8 @@ Features:
 5. Exports a ready-to-play .m4a (256k AAC) mix + a readable timestamps.txt chapter log.
 """
 
+from __future__ import annotations
+
 import argparse
 import json
 import os
@@ -168,9 +170,10 @@ def collect_inputs(input_dir: Path, order_file: Path | None) -> list[Path]:
 
 
 def main():
+    repo_root = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(description="Stitch AI jazz tracks into a smooth normalized mix.")
-    parser.add_argument("--input-dir", default="/Users/rita/Documents/music/mix/input", help="Folder with source audio files")
-    parser.add_argument("--output-dir", default="/Users/rita/Documents/music/mix/output", help="Folder for stitched mix")
+    parser.add_argument("--input-dir", default=str(repo_root / "mix" / "input"), help="Folder with source audio files")
+    parser.add_argument("--output-dir", default=str(repo_root / "mix" / "output"), help="Folder for stitched mix")
     parser.add_argument("--name", default="jazz_mix_v1", help="Base name for output files (no extension)")
     parser.add_argument("--crossfade", type=float, default=4.0, help="Crossfade duration in seconds (default: 4.0)")
     parser.add_argument("--lufs", type=float, default=-14.0, help="Target loudness in LUFS (default: -14.0)")

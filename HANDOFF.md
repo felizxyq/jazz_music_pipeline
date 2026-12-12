@@ -18,6 +18,7 @@
 
 ```text
 music/
+├── PIPELINE.md                          # ⭐ 40分钟批量生产 SOP（Suno 锚点 → ByteArtist r2a → FFmpeg 拼接，Agent 必读）
 ├── HANDOFF.md                           # 本文件：完整进展总结与接手指南
 ├── GUIDE.md                             # 总架构说明与 Track A / Track B 协作 SOP
 ├── core/                                # 【跨流派通用底座】

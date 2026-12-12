@@ -1,0 +1,118 @@
+{
+  "release_id": "2026-12-12_nocturnal-urban-jazz-v1",
+  "canvas_id": "649925039113684494",
+  "canvas_url": "https://byteartist.bytedance.net/canvas/649925039113684494",
+  "ref_node_id": "agent-Kfc2xYDBWwO6pmPkYMj9W",
+  "ref_uri": "<uri://ba_resource?store_id=80e75a54-8d06-4f3e-af6b-6e79a19c1f62&resource_type=audio>",
+  "ref_source": "jazz/cosy-blue-jazz-memory/잔잔한 서곡.m4a",
+  "ref_slice": {
+    "start_sec": 35,
+    "duration_sec": 25
+  },
+  "tracks": {
+    "02_Blue_Hour_Window": {
+      "track_no": 2,
+      "title": "Blue Hour Window",
+      "node_id": "agent-FM1Ez6_Qht9UE1l_uRPdH",
+      "task_id": "650185359077956059",
+      "duration_sec": 162.829271,
+      "status": "ok"
+    },
+    "03_Red_Wine_Pocket": {
+      "track_no": 3,
+      "title": "Red Wine Pocket",
+      "node_id": "agent-zt_KBdWi-9iPPEtxY1RCt",
+      "task_id": "650184116943255463",
+      "duration_sec": 179.804542,
+      "status": "ok"
+    },
+    "04_Empty_Streetlights": {
+      "track_no": 4,
+      "title": "Empty Streetlights",
+      "node_id": "agent-tornDsLCBi8NwH2gGnfBy",
+      "task_id": "650185363272300455",
+      "duration_sec": 178.536979,
+      "status": "ok"
+    },
+    "05_Midnight_Ice": {
+      "track_no": 5,
+      "title": "Midnight Ice",
+      "node_id": "agent-b0Yq6FidM8NhTkZuB76eR",
+      "task_id": "650184125432481274",
+      "duration_sec": 179.662521,
+      "status": "ok"
+    },
+    "06_Late_Train_Home": {
+      "track_no": 6,
+      "title": "Late Train Home",
+      "node_id": "agent-i6U8sgIOMx-GwEQwKhhDa",
+      "task_id": "650185367516890618",
+      "duration_sec": 177.813729,
+      "status": "ok"
+    },
+    "07_Quiet_Confession": {
+      "track_no": 7,
+      "title": "Quiet Confession",
+      "node_id": "agent-4Xwuo3ySRDbPaICmkA4M-",
+      "task_id": "650184121187891111",
+      "duration_sec": 176.92075,
+      "status": "ok"
+    },
+    "08_Rain_on_the_Balcony": {
+      "track_no": 8,
+      "title": "Rain on the Balcony",
+      "node_id": "agent-_cGimalm-xr9-yl1gGw04",
+      "task_id": "650185372013226354",
+      "duration_sec": 178.000854,
+      "status": "ok"
+    },
+    "09_Velvet_Bridge": {
+      "track_no": 9,
+      "title": "Velvet Bridge",
+      "node_id": "agent-DusGTndNjgvN26A7gZtqG",
+      "task_id": "650185377113503655",
+      "duration_sec": 179.7,
+      "status": "ok"
+    },
+    "10_Neon_Afterglow": {
+      "track_no": 10,
+      "title": "Neon Afterglow",
+      "node_id": "agent-HdJpek0u0E0arrtJmjDRX",
+      "task_id": "650185746933677853",
+      "duration_sec": 179.830458,
+      "status": "ok"
+    },
+    "11_Warm_Brass_Memory": {
+      "track_no": 11,
+      "title": "Warm Brass Memory",
+      "node_id": "agent--PIgABh_c2ree1ySH7w04",
+      "task_id": "650185752101036203",
+      "duration_sec": 178.939146,
+      "status": "ok"
+    },
+    "12_Dusk_to_Midnight": {
+      "track_no": 12,
+      "title": "Dusk to Midnight",
+      "node_id": "agent-iI0nx6bqE-SHC-zaBi6mw",
+      "task_id": "650185756446306802",
+      "duration_sec": 179.8055,
+      "status": "ok"
+    },
+    "13_Still_Awake_at_2AM": {
+      "track_no": 13,
+      "title": "Still Awake at 2AM",
+      "node_id": "agent-4Dps21fqbUHBCGRE-Si00",
+      "task_id": "650185760875520171",
+      "duration_sec": 178.987354,
+      "status": "ok"
+    },
+    "14_Fading_City_Lights": {
+      "track_no": 14,
+      "title": "Fading City Lights",
+      "node_id": "agent-vqOse8lij5SvuBosZ4Xcm",
+      "task_id": "650185765908709149",
+      "duration_sec": 179.590979,
+      "status": "ok"
+    }
+  }
+}

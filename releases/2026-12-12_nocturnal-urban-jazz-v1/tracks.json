@@ -1,0 +1,114 @@
+{
+  "release_id": "2026-12-12_nocturnal-urban-jazz-v1",
+  "output_name": "nocturnal_urban_jazz_40min_v1",
+  "canvas_id": "649925039113684494",
+  "model": "Seed-Audio-1.5",
+  "audio_type": "r2a",
+  "duration_sec": 180,
+  "ref_audio": "jazz/cosy-blue-jazz-memory/잔잔한 서곡.m4a",
+  "ref_slice": {
+    "start_sec": 35,
+    "duration_sec": 25
+  },
+  "guardrails": "Purely instrumental, no vocals, no singing, no humming, no spoken word, no acoustic folk guitar, no rustic country feel, no cliché hotel lounge piano intro, no elevator smooth jazz. 180 seconds long.",
+  "tracks": [
+    {
+      "track_no": 1,
+      "title": "Gentle Prelude (잔잔한 서곡)",
+      "source": "local",
+      "path": "jazz/cosy-blue-jazz-memory/잔잔한 서곡.m4a",
+      "role": "Opener & sonic anchor"
+    },
+    {
+      "track_no": 2,
+      "title": "Blue Hour Window",
+      "source": "r2a",
+      "role": "Bridge from opener",
+      "prompt": "Using <@edge/{edge}> only as reference for warm intimate studio mix and cohesive late-night tone, compose a completely new instrumental track with a fresh melody and arrangement: urban nocturnal indie jazz, minimalist sparse isolated Fender Rhodes notes opening in quiet stillness, gradually joined by deep woody upright bass and a gentle breathy tenor saxophone whispering a tender melody, soft subtle brushed drums entering late at 78 BPM, blue-hour apartment atmosphere, crisp contemporary studio acoustics."
+    },
+    {
+      "track_no": 3,
+      "title": "Red Wine Pocket",
+      "source": "r2a",
+      "role": "M-Wine groove",
+      "prompt": "Using <@edge/{edge}> only as reference for warm intimate studio mix and refined nocturnal tone, compose a completely new instrumental track with a fresh melody and arrangement: silky nocturnal urban neo-soul jazz, unaccompanied deep woody upright bass solo intro playing a hypnotic slow motif, gradually joined by soft muted rimshot pocket drums at 84 BPM, lush Fender Rhodes chords, subtle clean hollow-body electric guitar accents, and velvety breathy tenor saxophone building toward a rich progressive ending."
+    },
+    {
+      "track_no": 4,
+      "title": "Empty Streetlights",
+      "source": "r2a",
+      "role": "M-Cinema melancholic",
+      "prompt": "Using <@edge/{edge}> only as reference for intimate acoustic warmth and emotional depth, compose a completely new instrumental piece with a fresh melody and structure: modern urban indie film jazz, slow unhurried solo clean hollow-body electric jazz guitar intro with delicate warm tone, deeply expressive low bowed cello entering slowly in melancholic dialogue, deep upright bass, whisper-soft brushed pocket drums at 76 BPM, bittersweet empty midnight street mood, quiet lingering guitar outro."
+    },
+    {
+      "track_no": 5,
+      "title": "Midnight Ice",
+      "source": "r2a",
+      "role": "Vibraphone timbre refresh",
+      "prompt": "Using <@edge/{edge}> only as reference for crisp contemporary studio acoustics and cohesive late-night atmosphere, compose a completely new instrumental track with a fresh melody and instrumentation: sleek midnight urban jazz, deep woody upright bass solo intro locking into silky modern pocket drums at 85 BPM, shimmering warm vibraphone lead melody, understated warm Fender Rhodes comping, subtle muted horn countermelody, cosmopolitan night vibe with a clean unhurried ending."
+    },
+    {
+      "track_no": 6,
+      "title": "Late Train Home",
+      "source": "r2a",
+      "role": "M-Groove mid-album lift",
+      "prompt": "Using <@edge/{edge}> only as reference for crisp warm studio acoustics and refined urban color, compose a completely new instrumental track with a fresh groove and melody: modern urban dusk neo-soul jazz quartet, bouncy deep upright bass and crisp relaxed modern pocket drums at 90 BPM, layered Fender Rhodes and warm grand piano comping, conversational muted trumpet lead melody with tasteful pauses, youthful city evening energy, clean unhurried ending."
+    },
+    {
+      "track_no": 7,
+      "title": "Quiet Confession",
+      "source": "r2a",
+      "role": "M-Cinema centerpiece",
+      "prompt": "Using <@edge/{edge}> only as reference for intimate acoustic warmth and emotional depth, compose a completely new instrumental piece with a new melody and structure: intimate modern indie film jazz, slow unhurried solo clean hollow-body electric jazz guitar intro with delicate warm tone, joined by deep woody upright bass and a tender velvety flugelhorn singing a bittersweet reflective melody, subtle late-entering soft brushed pocket drums, quiet lingering guitar outro."
+    },
+    {
+      "track_no": 8,
+      "title": "Rain on the Balcony",
+      "source": "r2a",
+      "role": "M-Cinema cello + sax",
+      "prompt": "Using <@edge/{edge}> only as reference for intimate contemporary studio clarity and emotional warmth, compose a completely new instrumental track with a fresh melody: modern urban indie cinema score, sparse isolated warm Fender Rhodes notes opening with quiet room space, deep emotional bowed solo cello entering slowly, vulnerable breathy tenor saxophone weaving a bittersweet melody, anchoring deep double bass and loose organic heartbeat brush pulse at 74 BPM, rainy high-rise balcony night mood."
+    },
+    {
+      "track_no": 9,
+      "title": "Velvet Bridge",
+      "source": "r2a",
+      "role": "Twin-peaks bridge (Cinema -> Wine)",
+      "prompt": "Using <@edge/{edge}> only as reference for warm studio mix and late-night urban atmosphere, compose a completely new instrumental track with a fresh melody and dynamic arc: nocturnal urban neo-soul cinema, melancholic clean hollow-body electric jazz guitar solo intro slowly dropping into silky modern rimshot pocket beats at 84 BPM, deep woody upright bass, tender velvety flugelhorn singing an aching memorable melody, warm Rhodes swells building gently toward a quiet guitar resolution."
+    },
+    {
+      "track_no": 10,
+      "title": "Neon Afterglow",
+      "source": "r2a",
+      "role": "M-Wine R&B-Jazz variant",
+      "prompt": "Using <@edge/{edge}> only as reference for sleek warm contemporary studio mix and nocturnal polish, compose a completely new instrumental track with a fresh melody and rhythm: silky late-night R&B neo-soul jazz instrumental, deep warm electric and upright bass groove intro with soft muted rimshot pocket at 82 BPM, lush silky Fender Rhodes chords, subtle clean hollow-body electric guitar harmonic fills, warm muted horn swells and breathy saxophone blooming into a smooth progressive outro."
+    },
+    {
+      "track_no": 11,
+      "title": "Warm Brass Memory",
+      "source": "r2a",
+      "role": "M-Vintage brass refresher",
+      "prompt": "Using <@edge/{edge}> only as reference for intimate acoustic clarity and cohesive album warmth, compose a completely new instrumental track with a fresh melody and vintage-modern timbre contrast: intimate small-ensemble chamber jazz, warm muted trumpet, soft velvety trombone, and woody bass clarinet in gentle conversational harmony, deep upright bass and understated brushed drums at 80 BPM, nostalgic yet crisp contemporary studio mix without heavy vinyl noise."
+    },
+    {
+      "track_no": 12,
+      "title": "Dusk to Midnight",
+      "source": "r2a",
+      "role": "Wind-down vibraphone + guitar",
+      "prompt": "Using <@edge/{edge}> only as reference for warm intimate studio acoustics and nocturnal urban mood, compose a completely new instrumental track with a fresh melody: relaxed midnight urban jazz, delicate shimmering vibraphone solo motif opening gently, joined by warm clean hollow-body electric jazz guitar chords, deep woody upright bass, and unhurried brushed pocket drums at 80 BPM, effortless winding-down night atmosphere, clean natural decay."
+    },
+    {
+      "track_no": 13,
+      "title": "Still Awake at 2AM",
+      "source": "r2a",
+      "role": "Late-night flugelhorn monologue",
+      "prompt": "Using <@edge/{edge}> only as reference for intimate close-miked warmth and quiet late-night depth, compose a completely new instrumental piece with a fresh melody: nocturnal indie jazz monologue, lone tender velvety flugelhorn opening unaccompanied with long expressive phrasing, joined slowly by deep woody upright bass and ultra-sparse warm Fender Rhodes pads, barely-there soft cymbal whispers at 70 BPM, deeply quiet 2AM reflection, unresolved tender ending."
+    },
+    {
+      "track_no": 14,
+      "title": "Fading City Lights",
+      "source": "r2a",
+      "role": "Gentle closing track",
+      "prompt": "Using <@edge/{edge}> only as reference for warm intimate studio tone and cohesive album atmosphere, compose a completely new gentle closing instrumental track with a fresh melody: quiet late-night urban cinema outro, soft clean hollow-body electric jazz guitar arpeggios intertwined with sparse warm Fender Rhodes long chords, deep gentle upright bass, minimal whisper-soft brushed pulse fading out early, peaceful nostalgic resolution drifting into quiet night."
+    }
+  ]
+}

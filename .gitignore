@@ -1,0 +1,12 @@
+# macOS & Python
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+
+# Large rendered mix outputs (keep README.md and small timestamps txt)
+mix/output/*.m4a
+mix/output/*.mp3
+mix/output/*.wav
+mix/output/*.flac
+mix/output/*.mp4

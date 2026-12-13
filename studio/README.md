@@ -9,3 +9,7 @@
 直接保存整曲听感，时间可选写在原话中。每条记录可建立多个草稿。撤回保留旧记录。重开恢复最近保存的曲目，未保存输入不恢复。草稿不会触发生成。导出 CURRENT.md 含私人记录，请保存到本地非同步目录。
 
 默认数据位于 ~/Library/Application Support/JFR Studio/taste.sqlite3。停止服务用 Ctrl+C。运行测试用 python3 -B -m unittest discover -s studio -v。
+
+## Taste 地图
+
+访问 http://127.0.0.1:8765/taste 。启动时只读加载 --root 下的 cases/prompts_catalog.json、lab/coverage-checklist.md 和 jazz/ 音频。资料留在原素材目录，单独克隆代码无法获得私人曲库。搜索支持中英文和多个关键词。历史说明和下一轮试验建议由编辑整理，建议不代表用户评价。仅回放已有音频，不调用生成服务。

@@ -2,6 +2,7 @@ import argparse, hashlib, json, mimetypes, re, sqlite3, subprocess
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from contextlib import closing
+from taste import library
 
 HERE = Path(__file__).resolve().parent
 RID = '2026-12-12_nocturnal-urban-jazz-v1'
@@ -122,6 +123,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.allowed():
             return self.send_error(403)
+        if self.path == '/taste':
+            return self.reply((HERE/'taste.html').read_text(),'text/html')
+        if self.path == '/library':
+            return self.reply(json.dumps(self.server.library))
         if self.path == '/':
             return self.reply((HERE/'index.html').read_text(),'text/html')
         if self.path in ('/state','/CURRENT.md'):
@@ -132,6 +137,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(json.dumps(dict(rows=self.server.rows,events=events)))
         m = re.fullmatch('/audio/([0-9]+)',self.path)
         p = self.server.paths.get(int(m[1])) if m else None
+        sample = re.fullmatch('/sample/([A-Z0-9]+)',self.path)
+        if sample:
+            p = self.server.samples.get(sample[1])
         if not p or not p.is_file():
             return self.send_error(404)
         size = p.stat().st_size
@@ -175,6 +183,7 @@ if __name__=='__main__':
     args=parser.parse_args()
     server=ThreadingHTTPServer(('127.0.0.1',args.port),Handler)
     server.rows,server.paths=catalog(args.root.resolve())
+    server.library, server.samples = library(args.root.resolve())
     args.data.mkdir(mode=0o700,parents=True,exist_ok=True)
     server.db=args.data/'taste.sqlite3'
     with closing(sqlite3.connect(server.db)) as db:

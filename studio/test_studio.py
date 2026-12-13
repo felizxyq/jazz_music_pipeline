@@ -46,3 +46,25 @@ class TestStudio(unittest.TestCase):
                 self.assertEqual([e['change'] for e in events[2:4]],['A','B'])
                 for term in ('原话','撤回判断','来源 #2','整曲','0:35 贝斯','0–1000 ms'):
                     self.assertIn(term,export(events))
+
+    def test_library_is_read_only_and_scoped(self):
+        import json
+        from taste import library
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            self.assertEqual(library(root)[1], {})
+            for folder in ('cases','lab','jazz/exp005_seed15'):
+                (root/folder).mkdir(parents=True)
+            sample = 'jazz/exp005_seed15/P4_jazz_hop_flute_piano.mp3'
+            (root/sample).touch()
+            (root/'other.mp3').touch()
+            catalog = root/'cases/prompts_catalog.json'
+            catalog.write_text(json.dumps({'channels':{'A':{'tracks':[
+                {'id':'P4','audio':sample},{'id':'P2','audio':'other.mp3'}]}}}))
+            checklist = root/'lab/coverage-checklist.md'
+            checklist.write_text('| L09 | flute | woodwind | 未探索 | | test |')
+            data, paths = library(root)
+            self.assertEqual(list(paths), ['P4'])
+            self.assertNotIn('audio', data['tracks'][0])
+            self.assertIn('待确认', data['coverage'][0]['status'])
+            self.assertIn('未探索', checklist.read_text())

@@ -8,3 +8,7 @@
 - 下一步在独立工作分支做只读导入。按 release_id 和 track_no 对齐 [曲目](releases/2026-12-12_nocturnal-urban-jazz-v1/tracks.json)、[任务](releases/2026-12-12_nocturnal-urban-jazz-v1/manifest.json) 和 [时间轴](releases/2026-12-12_nocturnal-urban-jazz-v1/timestamps.txt)，校验标题和文件名。缺媒体显示待关联，未知参数留空，不反推 Prompt。
 - Python 仅监听 127.0.0.1，SQLite 是唯一可写记录。按内容指纹重关联，片段引用起止毫秒，重复导入保留来源。原话与待验证推断分开，撤回保留证据。首版不接生成或登录。
 - CURRENT.md 导出问题、ID、时间段、原话、决定、假设与下一步。新会话按 [协作约定](AGENTS.md) 恢复。开发后在这里更新分支、验证结果、阻塞和下一步，私人反馈只留本机。
+
+## 2026-12-13 · codex/jfr-studio
+
+[试听页与启动步骤](studio/README.md) 已实现 Vol. 01 只读关联、循环选段、原话与用途、草稿、撤回、恢复和 CURRENT.md 导出。原素材目录验证 14/14 可用。Chrome 临时库实测两种格式、两个草稿、刷新和撤回。回归测试见 studio/test_studio.py。尚未接生成，下一步收集首次试听反馈，验证操作耗时和移动文件后按指纹重关联。人工反馈仍仅保存在本机。

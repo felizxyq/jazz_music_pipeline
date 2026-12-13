@@ -1,0 +1,45 @@
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+from contextlib import closing
+from server import byte_range, catalog, record, history, export
+
+
+class TestStudio(unittest.TestCase):
+    def test_catalog_without_media(self):
+        with tempfile.TemporaryDirectory() as root:
+            rows, paths = catalog(Path(root))
+            self.assertEqual(len(rows), 14)
+            self.assertFalse(paths)
+            self.assertIsNone(rows[0]['prompt'])
+            self.assertEqual(rows[0]['ref']['start_sec'], 35)
+            self.assertEqual(sum(bool(r['model']) for r in rows), 13)
+
+    def test_range(self):
+        self.assertEqual(byte_range(None, 10), (0, 9))
+        self.assertEqual(byte_range('bytes=2-11', 10), (2, 9))
+        self.assertEqual(byte_range('bytes=-3', 10), (7, 9))
+        self.assertEqual(byte_range('bytes=2-', 10), (2, 9))
+        for bad in ('bytes=10-', 'bytes=-0', 'bytes=4-2', 'bytes=0-1,4-5'):
+            self.assertRaises(ValueError, byte_range, bad, 10)
+
+    def test_resume(self):
+        rows = [dict(n=2, ms=1000, hash='abc')]
+        clip = dict(kind='clip', n=2, a=0, b=1000, quote='原话', uses=[])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'test.db'
+            with closing(sqlite3.connect(path)) as db, db:
+                db.execute('create table events(id integer primary key,body text,stamp text default current_timestamp)')
+                for a,b in [(-1,2),(4,4),(2,1001)]:
+                    self.assertRaises(ValueError,record,db,rows,dict(clip,a=a,b=b))
+                parent = record(db,rows,clip)
+                for change in ['A','B']:
+                    record(db,rows,dict(kind='draft',parent=parent,change=change))
+                record(db,rows,dict(kind='withdraw',parent=parent))
+            with closing(sqlite3.connect(path)) as db:
+                events = history(db)
+                self.assertEqual(len(events),4)
+                self.assertEqual([e['change'] for e in events[1:3]],['A','B'])
+                for term in ('原话','撤回判断','来源 #1','0–1000 ms'):
+                    self.assertIn(term,export(events))

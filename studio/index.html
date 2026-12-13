@@ -1,0 +1,102 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jazz For Real · Listening Studio</title>
+<style>
+*{box-sizing:border-box}body{background:#101413;color:#eeeadd;margin:0;font:14px/1.6 -apple-system,sans-serif;--gold:#f7b879;--line:#343b37}
+header,main,footer{max-width:1440px;margin:auto;padding:24px 4vw}header,.row,.track{display:flex;align-items:center;gap:12px}header{border-bottom:1px solid var(--line)}b.logo{font:italic bold 29px Georgia;letter-spacing:-1px}small,label,summary{color:#acb6ac}a,.gold{color:var(--gold)}a{margin-left:auto}main{display:grid;grid-template-columns:24% 1fr 29%;gap:3vw}h1,h2,h3,p{margin:0 0 14px}h1{font:36px/1.1 Georgia;margin:16px 0}h2{font:24px Georgia}h3{font-size:16px}small{font:11px monospace;letter-spacing:1px}
+button,input,textarea{font:inherit;color:inherit;background:transparent;border:1px solid #48524b;border-radius:7px;padding:9px 12px;min-width:0}button,summary{cursor:pointer}button:hover,.selected{background:#303b35;color:var(--gold)}button:disabled{opacity:.5;cursor:default}.track{width:100%;border:0;border-bottom:1px solid var(--line);text-align:left;padding:12px 6px;line-height:1.3}.track span{flex:1}.track small{letter-spacing:0}.primary{background:var(--gold);color:#1d1f1c;font-weight:600}.primary:hover{background:#ffd09c;color:#101413}
+textarea{width:100%;resize:vertical;margin:6px 0 12px;background:#151b18}input{accent-color:var(--gold)}input[type=number]{width:100%;margin-top:5px}input[type=range]{width:100%;margin:16px 0}.wrap{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.wrap label{border:1px solid var(--line);padding:5px;border-radius:6px}section{min-width:0}article{background:#1c2420;padding:18px;border-radius:12px;margin:16px 0}details{margin:16px 0;overflow-wrap:anywhere}hr{border:0;border-top:1px solid var(--line);margin:24px 0}.art{position:relative;overflow:hidden;background:linear-gradient(125deg,#334c49,#1f312f);height:190px;border-radius:12px;padding:22px;isolation:isolate}.art:before{content:"";position:absolute;right:-55px;top:-94px;width:380px;height:380px;background:radial-gradient(circle,#111 1%,#e6915d 1% 16%,transparent 16%),repeating-radial-gradient(circle,#0e1515 0 2px,#26302e 3px 4px);border-radius:50%;z-index:-1}.art i{font:italic 50px/.95 Georgia;display:block;margin-top:25px;text-shadow:0 2px 8px #101413}.art small{color:white}#clock{margin-left:auto;font:13px monospace}#notice{color:var(--gold);position:fixed;bottom:15px;left:5%;background:#28342d;border-radius:9px}#notice:not(:empty){padding:12px}#notes p{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:950px){main{grid-template-columns:1fr 1fr}nav{grid-column:1/-1}#list{max-height:145px;overflow:auto}}@media(max-width:650px){main{display:block}section{margin-top:22px}header small{display:none}h1{font-size:28px}}
+</style>
+<header><b class="logo">Jazz For Real.</b><small>LISTENING STUDIO</small><a href="/CURRENT.md" download>导出 CURRENT.md ↓</a></header>
+<main><nav><small class="gold">01 / LIBRARY</small><h2 style="margin:12px 0">Vol. 01 · Jazz Night</h2><p id="count"></p><div id="list"></div></nav>
+<section><div class="art"><small>JFR &nbsp; / &nbsp; VOL. 01</small><i>Jazz<br>Night</i></div>
+<h1 id="title"></h1><small id="meta"></small><audio id="audio" preload="metadata"></audio>
+<input type="range" id="seek" min="0" value="0" step="1" aria-label="播放进度">
+<div class="row"><button id="play" class="primary">▶ 播放</button><button id="loop">循环片段</button><span id="clock"></span></div>
+<hr><h3>选取片段</h3><p id="hint"></p>
+<div class="row"><label>入点 / 秒<input id="start" type="number" step=".001" min="0"></label><label>出点 / 秒<input id="end" type="number" step=".001" min="0"></label></div>
+<div class="row" style="margin-top:12px"><button id="markA">当前设为入点</button><button id="markB">当前设为出点</button></div>
+<details><summary>查看原始配方</summary><p id="recipe"></p></details>
+</section>
+<section><small class="gold">02 / LISTENING NOTES</small><h3 style="margin-top:14px">想保留什么？</h3>
+<div id="uses" class="wrap"></div><label>试听原话<textarea id="quote" rows="3" placeholder="记下这几秒打动你或想舍弃的细节…"></textarea></label>
+<button id="save" class="primary">保存片段与原话</button><hr><h3>片段与再试草稿</h3><div id="notes"></div></section></main><div role="status" id="notice"></div>
+<script>
+const $=id=>document.getElementById(id), audio=$('audio'), seek=$('seek')
+let rows,events,row,loop=false,timer
+const fmt=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')
+function notify(msg){$('notice').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',3500)}
+function add(parent,tag,text,fn){const x=document.createElement(tag);x.textContent=text;if(fn)x.onclick=fn;parent.append(x);return x}
+for(const u of ['喜欢听','短片精华','长片入选','生成参考','仅作灵感']){
+ const l=add($('uses'),'label',u),c=document.createElement('input');c.type='checkbox';c.value=u;l.prepend(c)
+}
+function segment(){return ['start','end'].map(id=>Math.round($(id).valueAsNumber*1000))}
+function valid(){const [a,b]=segment();return a>=0&&b>a&&b<=row.ms}
+function setLoop(on){loop=on;$('loop').classList.toggle('selected',on);$('loop').textContent=on?'停止循环':'循环片段'}
+function select(r){
+ if(row&&$('quote').value&&!confirm('切换会丢弃尚未保存的原话，继续吗？'))return
+ row=r;audio.pause();setLoop(false);audio.removeAttribute('src');if(r.ms)audio.src='/audio/'+r.n;audio.load()
+ $('quote').value='';document.querySelectorAll(':checked').forEach(c=>c.checked=false)
+ $('title').textContent=r.title;$('meta').textContent=r.source+' · '+(r.model||'本地录音')+' · 专辑时间 '+r.time
+ $('hint').textContent=!r.ms?'待关联本地音频':r.ref?'00:35–01:00 为生产参考段，尚未标记为喜欢。':'播放时设置入点和出点，或直接输入秒数。'
+ $('recipe').textContent=[r.prompt||'原始 Prompt 未记录',r.limits].filter(Boolean).join('\n')
+ $('start').value=r.ref?.start_sec||0;$('end').value=r.ref?+ $('start').value+r.ref.duration_sec:Math.min(25,r.ms/1000)
+ seek.max=r.ms;seek.value=0
+ for(const id of ['save','play','loop','seek','markA','markB','start','end'])$(id).disabled=!r.ms
+ Array.from($('list').children).forEach((b,i)=>b.classList.toggle('selected',rows[i]===r))
+ tick();notes()
+}
+function tick(){
+ if(loop&&valid()&&audio.currentTime*1000>=segment()[1])audio.currentTime=segment()[0]/1000
+ seek.value=Math.round(audio.currentTime*1000);$('clock').textContent=fmt(+seek.value)+' / '+fmt(row.ms)
+}
+function play(){audio.play().catch(()=>notify('播放失败，请检查音频文件'))}
+audio.ontimeupdate=tick;audio.onplay=()=>$('play').textContent='Ⅱ 暂停';audio.onpause=()=>$('play').textContent='▶ 播放'
+audio.onended=()=>{if(loop&&valid()){audio.currentTime=segment()[0]/1000;play()}}
+seek.oninput=()=>{setLoop(false);audio.currentTime=seek.value/1000}
+$('play').onclick=()=>audio.paused?play():audio.pause()
+$('loop').onclick=()=>{if(loop)return setLoop(false);if(!valid())return notify('请检查入点和出点');audio.currentTime=segment()[0]/1000;setLoop(true);play()}
+for(const [btn,id] of [['markA','start'],['markB','end']]){
+ $(btn).onclick=()=>{setLoop(false);$(id).value=audio.currentTime.toFixed(3)}
+ $(id).oninput=()=>setLoop(false)
+}
+async function state(){const d=await(await fetch('/state')).json();rows=d.rows;events=d.events}
+async function save(data){
+ try{
+ const res=await fetch('/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+ if(!res.ok)throw Error()
+ await state();row=rows.find(r=>r.n===row.n);notes();notify('已保存到本机');return true
+ }catch{notify('保存失败，请检查输入和本地服务')}
+}
+$('save').onclick=async()=>{
+ if(!valid()||!$('quote').value.trim())return notify('请检查选段并填写试听原话')
+ const [a,b]=segment()
+ if(await save({kind:'clip',n:row.n,a,b,quote:$('quote').value,uses:Array.from(document.querySelectorAll(':checked'),c=>c.value)})){
+ $('quote').value='';document.querySelectorAll(':checked').forEach(c=>c.checked=false)}
+}
+function notes(){
+ const box=$('notes');box.replaceChildren()
+ for(const c of events.filter(e=>e.kind==='clip'&&e.n===row.n).reverse()){
+ const card=add(box,'article',''),children=events.filter(e=>e.parent===c.id), withdrawn=children.some(e=>e.kind==='withdraw')
+ add(card,'small','#'+c.id+' · '+c.a/1000+'–'+c.b/1000+'s '+(withdrawn?' · 已撤回':''))
+ add(card,'p',c.uses.join(' · '));add(card,'p',c.quote)
+ if(c.sha===row.hash)add(card,'button','复听',()=>{$('start').value=c.a/1000;$('end').value=c.b/1000;setLoop(false);$('loop').click()})
+ else add(card,'p','原音频待关联')
+ for(const d of children.filter(e=>e.kind==='draft'))add(card,'p','#'+d.id+' 草稿 · 继承 #'+c.id+'\n保留：'+(d.keep||'未指定')+'\n改变：'+d.change)
+ if(withdrawn)continue
+ const form=add(card,'details','');add(form,'summary','基于此片段再试')
+ add(form,'p','继承来源片段 #'+c.id+' 与上次评价，仅保存草稿。')
+ const keep=add(form,'textarea',''),change=add(form,'textarea','');keep.placeholder='保留哪些元素';change.placeholder='下一轮改变什么'
+ add(form,'button','保存草稿',()=>change.value.trim()?save({kind:'draft',parent:c.id,keep:keep.value,change:change.value}):notify('请填写变化项'))
+ add(card,'button','撤回判断',()=>confirm('保留证据和旧草稿，撤回这条判断？')&&save({kind:'withdraw',parent:c.id}))
+ }
+ if(!box.children.length)box.textContent='此曲暂无记录。'
+}
+state().then(()=>{
+ $('count').textContent=rows.filter(r=>r.ms).length+' / '+rows.length+' 首可播放 · 40:36'
+ for(const r of rows){const b=add($('list'),'button','',()=>select(r));b.className='track';add(b,'small',String(r.n).padStart(2,'0'));add(b,'span',r.title);add(b,'small',r.ms?fmt(r.ms):'待关联')}
+ const last=events[events.length-1],clip=last?.parent?events.find(e=>e.id===last.parent):last
+ select(rows.find(r=>r.n===clip?.n)||rows.find(r=>r.ms)||rows[0])
+ if(clip&&row.hash===clip.sha){$('start').value=clip.a/1000;$('end').value=clip.b/1000;audio.currentTime=clip.a/1000}
+}).catch(()=>notify('读取失败，请检查本地服务'))
+</script></html>

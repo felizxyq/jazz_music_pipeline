@@ -104,6 +104,16 @@ def export(events):
     return '\n'.join(lines+['\n下一步：复听来源片段，确认新草稿后再生成。'])
 
 
+def preference(db, pair, choice=None):
+    db.execute('create table if not exists comparisons(pair text, choice text, stamp text default current_timestamp)')
+    if choice is not None:
+        if choice not in ('A','B','both','neither'):
+            raise ValueError
+        db.execute('insert into comparisons(pair,choice) values (?,?)',(pair,choice))
+    row = db.execute('select choice from comparisons where pair=? order by rowid desc limit 1',(pair,)).fetchone()
+    return row[0] if row else None
+
+
 class Handler(BaseHTTPRequestHandler):
     def reply(self, content, mime='application/json'):
         raw = content.encode()
@@ -123,10 +133,17 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.allowed():
             return self.send_error(403)
+        if self.path in ('/compare','/choice'):
+            if not self.server.pair:
+                return self.send_error(404)
+            if self.path == '/compare':
+                return self.reply((HERE/'compare.html').read_text(),'text/html')
+            with closing(sqlite3.connect(self.server.db)) as db:
+                return self.reply(json.dumps(preference(db,self.server.pair)))
         if self.path == '/taste':
             return self.reply((HERE/'taste.html').read_text(),'text/html')
         if self.path == '/library':
-            return self.reply(json.dumps(self.server.library))
+            return self.reply(json.dumps(dict(self.server.library,compare=bool(self.server.pair))))
         if self.path == '/':
             return self.reply((HERE/'index.html').read_text(),'text/html')
         if self.path in ('/state','/CURRENT.md'):
@@ -140,6 +157,8 @@ class Handler(BaseHTTPRequestHandler):
         sample = re.fullmatch('/sample/([A-Z0-9]+)',self.path)
         if sample:
             p = self.server.samples.get(sample[1])
+        if self.server.pair and self.path in ('/blind/A','/blind/B'):
+            p = self.server.blind / (self.path[-1]+'.mp3')
         if not p or not p.is_file():
             return self.send_error(404)
         size = p.stat().st_size
@@ -162,14 +181,20 @@ class Handler(BaseHTTPRequestHandler):
                 pass
 
     def do_POST(self):
-        if not self.allowed() or self.path!='/events' or self.headers.get('Content-Type')!='application/json':
+        if not self.allowed() or self.path not in ('/events','/choice') or self.headers.get('Content-Type')!='application/json':
             return self.send_error(403)
         try:
             length=int(self.headers['Content-Length'])
             if not 0<length<=65536:
                 raise ValueError
             with closing(sqlite3.connect(self.server.db)) as db, db:
-                i=record(db,self.server.rows,json.loads(self.rfile.read(length)))
+                data=json.loads(self.rfile.read(length))
+                if self.path == '/choice':
+                    if not self.server.pair or not data['choice']:
+                        raise ValueError
+                    i=preference(db,self.server.pair,data['choice'])
+                else:
+                    i=record(db,self.server.rows,data)
         except (ValueError,TypeError,AttributeError,KeyError,StopIteration,sqlite3.Error):
             return self.send_error(400)
         self.reply(json.dumps(i))
@@ -185,6 +210,10 @@ if __name__=='__main__':
     server.rows,server.paths=catalog(args.root.resolve())
     server.library, server.samples = library(args.root.resolve())
     args.data.mkdir(mode=0o700,parents=True,exist_ok=True)
+    server.blind=args.data/'pairs/p5-01/listen'
+    server.pair=None
+    if all((server.blind/f).is_file() for f in ('A.mp3','B.mp3','key.json')):
+        server.pair='p5-01:'+hashlib.sha256((server.blind/'key.json').read_bytes()).hexdigest()
     server.db=args.data/'taste.sqlite3'
     with closing(sqlite3.connect(server.db)) as db:
         db.execute('create table if not exists events(id integer primary key,body text,stamp text default current_timestamp)')

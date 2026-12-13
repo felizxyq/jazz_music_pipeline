@@ -68,3 +68,14 @@ class TestStudio(unittest.TestCase):
             self.assertNotIn('audio', data['tracks'][0])
             self.assertIn('待确认', data['coverage'][0]['status'])
             self.assertIn('未探索', checklist.read_text())
+
+    def test_pair_choice(self):
+        from server import preference
+        with closing(sqlite3.connect(':memory:')) as db:
+            self.assertIsNone(preference(db,'pair'))
+            for choice in ('A','B','both','neither'):
+                self.assertEqual(preference(db,'pair',choice),choice)
+            self.assertIsNone(preference(db,'other'))
+            self.assertRaises(ValueError,preference,db,'pair','invalid')
+            self.assertEqual(preference(db,'pair'),'neither')
+            self.assertEqual(db.execute('select count(*) from comparisons').fetchone()[0],4)

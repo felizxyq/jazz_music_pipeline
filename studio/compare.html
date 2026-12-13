@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>听一听 · Jazz For Real</title>
+<style>
+*{box-sizing:border-box}body{background:#101514;color:#f2eddf;margin:0 auto;padding:5vw;max-width:850px;font:16px/1.6 -apple-system,sans-serif}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #34403c;padding-bottom:20px}b{font:italic bold 26px Georgia}a,#msg{color:#ffbe86}main{margin:7vh 0}section{display:flex;gap:14px;align-items:center;margin:12px 0;background:#1d2925;border:1px solid #34453e;padding:22px;border-radius:15px}section.active{border-color:#ffbe86}strong{font:36px Georgia;color:#ffbe86}audio{width:100%;min-width:0}h1{font-size:26px;margin-bottom:4px}p{color:#bdc8c1}div{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:32px}button{font:inherit;background:transparent;color:inherit;border:1px solid #546860;border-radius:10px;padding:13px;cursor:pointer}button:hover,button[aria-pressed=true]{background:#ffbe86;color:#181c1a}button:disabled{opacity:.55}
+@media(max-width:520px){section{padding:10px;gap:8px}strong{font-size:24px}main{margin:4vh 0}}
+</style>
+<header><b>Jazz For Real.</b><a href="/taste">Taste 地图</a></header>
+<main><h1>哪一版更想再听一次？</h1><p>随时切换，不用听完，也不用写理由。</p>
+<section><strong>A</strong><audio controls preload="metadata" src="/blind/A"></audio></section>
+<section><strong>B</strong><audio controls preload="metadata" src="/blind/B"></audio></section>
+<div><button value="A">更喜欢 A</button><button value="B">更喜欢 B</button><button value="both">都喜欢</button><button value="neither">都不喜欢</button></div>
+<p role="status" id="msg"></p></main>
+<script>
+const players=[...document.querySelectorAll('audio')],buttons=[...document.querySelectorAll('button')]
+for(const p of players){
+ p.onplay=()=>{for(const other of players)if(other!==p)other.pause();p.parentElement.classList.add('active')}
+ p.onpause=()=>p.parentElement.classList.remove('active')
+}
+async function vote(choice){
+ buttons.forEach(b=>b.disabled=true)
+ try{
+ const res=await fetch('/choice',choice?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({choice})}:{})
+ if(!res.ok)throw Error()
+ const saved=await res.json()
+ buttons.forEach(b=>b.setAttribute('aria-pressed',b.value===saved))
+ document.querySelector('#msg').textContent=saved?'已保存在本机，随时可以改选。':''
+ }catch{document.querySelector('#msg').textContent='暂时无法同步选择，请重试。'}
+ finally{buttons.forEach(b=>b.disabled=false)}
+}
+buttons.forEach(b=>b.onclick=()=>vote(b.value))
+vote()
+</script></html>

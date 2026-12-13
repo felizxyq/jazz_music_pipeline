@@ -23,7 +23,7 @@ section{padding:26px;background:#1a2320;border:1px solid var(--line);border-radi
 <audio id="player" controls preload="metadata"></audio></div>
 <div id="tags"></div><h3>当时为什么留下它？</h3><p id="note"></p>
 <h3>它从哪来？</h3><p id="story"></p>
-<aside><small>下一次可以试试 · 未验证</small><div id="idea"></div></aside>
+<aside hidden id="pair"><a href="/compare">试听 A / B，选你喜欢的版本 →</a></aside>
 <details id="details"><summary>查看归档 Prompt</summary><p id="prompt"></p></details>
 </section></div>
 <h2>探索范围</h2><p>来自本地覆盖清单，只代表已经整理的范围。历史实验的取舍可以重新判断。</p>
@@ -33,29 +33,29 @@ section{padding:26px;background:#1a2320;border:1px solid var(--line);border-radi
 <script>
 const $=id=>document.getElementById(id)
 const stories={
- P5:['Soul Organ','管风琴与吉他的对话','EXP-005','Hammond B3 · 空心电吉他 · 切分摇摆','上一轮限制太多，这次把六种相距很远的声音放在一起听。意外留下了管风琴，后来才有西部和沙漠系列。','保持鼓和吉他的律动，把管风琴换成颤音琴。还会让你想跟着摇吗？'],
- P5B:['Desert Western','沙漠公路','EXP-006','弹簧混响 · 西部电吉他 · 管风琴','从 P5 出发，同时往巴西和西部试探。这一版让吉他的尾音把空间拉远。','保留公路感，把节拍换成 P6 的三拍子。听起来是行驶还是旋转？'],
- P5D:['Midnight Saloon','西部酒馆的开场','EXP-006','西部蓝调 · Hammond B3 · 电影感','和 P5B 同源。一个负责向前开，一个适合开场讲故事。','只让低音提琴开场，试试 T2 的悬念能否撑住西部场景。'],
- A3:['Saharan Groove','给厚重的西部换口气','EXP-007','沙漠布鲁斯 · 循环吉他 · 手打击乐','P5 的管风琴遇到 AYACATA FM 歌单里的沙漠布鲁斯。连续西部曲目之间需要一点轻松。','保留重复吉他，把手鼓换成鼓刷。轻松感还在吗？'],
- A4:['Dub Soul','沙漠旁的舞池','EXP-007','Dub Bass · 慢拍 · 回声','从 AYACATA FM 的另一条线延伸，把重心从吉他移到低频和留白。','用 P3 的弱音小号回答 Dub 贝斯，旋律能否少到不抢律动？'],
- T2:['Silky Wine','都市夜色与红酒','EXP-002','低音提琴 · Neo-Soul · 慢入','多首慢爵士开头太像。单独让低音提琴起手，给后面的乐器留空间。','换成只有鼓边敲击开场，还能留住相同的期待吗？'],
- P3:['Modal Night','深夜漂浮感','EXP-005','弱音小号 · 行走贝斯 · 调式爵士','与 P5 同轮被留下，走向更克制的都市夜色。','让低音单簧管接替小号，试试留白是否比音色更重要。'],
- P6:['Jazz Waltz','钢琴的三拍子','EXP-005','3/4 · 钢琴三重奏 · 拖拍','同一轮里，三拍子提供了另一种轻盈感。','同一套钢琴编制改成四拍，比较轻盈感来自哪里。']
+ P5:['Soul Organ','管风琴与吉他的对话','EXP-005','Hammond B3 · 空心电吉他 · 切分摇摆','上一轮限制太多，这次把六种相距很远的声音放在一起听。意外留下了管风琴，后来才有西部和沙漠系列。'],
+ P5B:['Desert Western','沙漠公路','EXP-006','弹簧混响 · 西部电吉他 · 管风琴','从 P5 出发，同时往巴西和西部试探。这一版让吉他的尾音把空间拉远。'],
+ P5D:['Midnight Saloon','西部酒馆的开场','EXP-006','西部蓝调 · Hammond B3 · 电影感','和 P5B 同源。一个负责向前开，一个适合开场讲故事。'],
+ A3:['Saharan Groove','给厚重的西部换口气','EXP-007','沙漠布鲁斯 · 循环吉他 · 手打击乐','P5 的管风琴遇到 AYACATA FM 歌单里的沙漠布鲁斯。连续西部曲目之间需要一点轻松。'],
+ A4:['Dub Soul','沙漠旁的舞池','EXP-007','Dub Bass · 慢拍 · 回声','从 AYACATA FM 的另一条线延伸，把重心从吉他移到低频和留白。'],
+ T2:['Silky Wine','都市夜色与红酒','EXP-002','低音提琴 · Neo-Soul · 慢入','多首慢爵士开头太像。单独让低音提琴起手，给后面的乐器留空间。'],
+ P3:['Modal Night','深夜漂浮感','EXP-005','弱音小号 · 行走贝斯 · 调式爵士','与 P5 同轮被留下，走向更克制的都市夜色。'],
+ P6:['Jazz Waltz','钢琴的三拍子','EXP-005','3/4 · 钢琴三重奏 · 拖拍','同一轮里，三拍子提供了另一种轻盈感。'],
 }
 function matches(query, fields) {
   const norm = s => String(s).normalize("NFKC").toLocaleLowerCase(), values = fields.map(norm);
   return norm(query).trim().split(/\s+/u).filter(Boolean).every(token => values.some(value => value.includes(token)));
 }
 const add=(root,tag,s)=>{const el=document.createElement(tag);el.textContent=s;root.append(el);return el}
-let tracks,coverage,group='全部',type='G',current
+let hasPair,tracks,coverage,group='全部',type='G',current
 function choose(t){
  current=t.id
- const [name,subtitle,exp,tags,story,idea]=stories[t.id]||[t.id,'','',t.subgenre||'','','']
+ const [name,subtitle,exp,tags,story]=stories[t.id]||[t.id,'','',t.subgenre||'','']
  for(const b of $('songs').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===t.id)
  $('title').textContent=name;$('source').textContent=exp+' / '+t.id
  $('meta').textContent=subtitle+' · '+(t.bpm?t.bpm+' BPM':'速度未记录')
  $('tags').replaceChildren();tags.split(' · ').forEach(v=>add($('tags'),'span',v))
- $('story').textContent=story;$('idea').textContent=idea;$('note').textContent=t.note||'暂无记录'
+ $('story').textContent=story;$('pair').hidden=!(hasPair&&t.id==='P5');$('note').textContent=t.note||'暂无记录'
  $('prompt').textContent=t.prompt||'未归档';$('details').open=false
  const p=$('player');p.pause();p.removeAttribute('src');p.hidden=!t.playable
  if(t.playable)p.src='/sample/'+t.id
@@ -83,7 +83,7 @@ function render(){
  showGrid()
 }
 fetch('/library').then(r=>r.json()).then(data=>{
- coverage=data.coverage;tracks=data.tracks
+ hasPair=data.compare;coverage=data.coverage;tracks=data.tracks
  const order=Object.keys(stories)
  tracks.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))
  $('counts').textContent=tracks.length+' 条历史配方 · '+tracks.filter(t=>t.playable).length+' 首可听 · '+coverage.filter(c=>c.id.startsWith('G')).length+' 类风格 · '+coverage.filter(c=>c.id.startsWith('L')).length+' 种主奏'

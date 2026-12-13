@@ -13,3 +13,7 @@
 ## Taste 地图
 
 访问 http://127.0.0.1:8765/taste 。启动时只读加载 --root 下的 cases/prompts_catalog.json、lab/coverage-checklist.md 和 jazz/ 音频。资料留在原素材目录，单独克隆代码无法获得私人曲库。搜索支持中英文和多个关键词。历史说明和下一轮试验建议由编辑整理，建议不代表用户评价。仅回放已有音频，不调用生成服务。
+
+## 本地盲听
+
+/compare 读取数据目录下 pairs/p5-01/listen 的 A.mp3、B.mp3、key.json。使用 python3 -B studio/prepare_pair.py 目标新目录 原曲路径 新版路径 生成副本，需 FFmpeg。映射和母带仅留本机，不覆盖已有目录。准备后重启服务。选择记录按映射指纹隔离并追加到 SQLite comparisons 表，改选以最后一次为准。仅比较整首版本，不自动更新长期偏好。

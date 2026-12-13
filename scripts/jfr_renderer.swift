@@ -60,7 +60,7 @@ func cleanDisplayTitle(_ raw: String) -> String {
     return raw
 }
 
-let creamBase = NSColor(red: 0.96, green: 0.94, blue: 0.90, alpha: 1.0)
+let creamBase = argVal("--ink") == "dark" ? NSColor(red: 0.045, green: 0.19, blue: 0.23, alpha: 1.0) : NSColor(red: 0.96, green: 0.94, blue: 0.90, alpha: 1.0)
 let displayTitles = chapters.map { cleanDisplayTitle($0.title) }
 
 // Waveform curve parameters (matches sample's delicate ~260px horizontal organic wave)

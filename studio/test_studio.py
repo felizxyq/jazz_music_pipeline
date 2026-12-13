@@ -79,3 +79,11 @@ class TestStudio(unittest.TestCase):
             self.assertRaises(ValueError,preference,db,'pair','invalid')
             self.assertEqual(preference(db,'pair'),'neither')
             self.assertEqual(db.execute('select count(*) from comparisons').fetchone()[0],4)
+
+    def test_three_way_choice(self):
+        from server import preference
+        with closing(sqlite3.connect(':memory:')) as db:
+            preference(db,'p5-01:test','A')
+            self.assertEqual(preference(db,'palm-01:test','C'),'C')
+            self.assertEqual(preference(db,'p5-01:test'),'A')
+            self.assertRaises(ValueError,preference,db,'p5-01:test','C')

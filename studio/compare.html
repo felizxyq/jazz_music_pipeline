@@ -7,20 +7,31 @@
 </style>
 <header><b>Jazz For Real.</b><a href="/taste">Taste 地图</a></header>
 <main><h1>哪一版更想再听一次？</h1><p>随时切换，不用听完，也不用写理由。</p>
-<section><strong>A</strong><audio controls preload="metadata" src="/blind/A"></audio></section>
-<section><strong>B</strong><audio controls preload="metadata" src="/blind/B"></audio></section>
+<section><strong>A</strong><audio controls preload="metadata"></audio></section>
+<section><strong>B</strong><audio controls preload="metadata"></audio></section>
 <div><button value="A">更喜欢 A</button><button value="B">更喜欢 B</button><button value="both">都喜欢</button><button value="neither">都不喜欢</button></div>
 <p role="status" id="msg"></p></main>
 <script>
+const palms=location.pathname==='/palms'
+if(palms){
+ document.title='Above the Palms · Jazz For Real'
+ document.querySelector('h1').textContent='Above the Palms · 棕榈之上'
+ document.querySelector('main p').textContent='海风穿过树梢，猫在瑜伽垫边睡着了。哪一版最像这一刻？'
+ const c=document.querySelector('section').cloneNode(true)
+ c.querySelector('strong').textContent='C'
+ document.querySelector('main div').before(c)
+ document.querySelector('main div').innerHTML='<button value="A">更喜欢 A</button><button value="B">更喜欢 B</button><button value="C">更喜欢 C</button><button value="all">都喜欢</button><button value="none">都不喜欢</button>'
+}
 const players=[...document.querySelectorAll('audio')],buttons=[...document.querySelectorAll('button')]
 for(const p of players){
+ p.src=(palms?'/palms/':'/blind/')+p.previousElementSibling.textContent
  p.onplay=()=>{for(const other of players)if(other!==p)other.pause();p.parentElement.classList.add('active')}
  p.onpause=()=>p.parentElement.classList.remove('active')
 }
 async function vote(choice){
  buttons.forEach(b=>b.disabled=true)
  try{
- const res=await fetch('/choice',choice?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({choice})}:{})
+ const res=await fetch(palms?'/palms/choice':'/choice',choice?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({choice})}:{})
  if(!res.ok)throw Error()
  const saved=await res.json()
  buttons.forEach(b=>b.setAttribute('aria-pressed',b.value===saved))

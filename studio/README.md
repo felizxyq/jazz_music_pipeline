@@ -17,3 +17,5 @@
 ## 本地盲听
 
 /compare 读取数据目录下 pairs/p5-01/listen 的 A.mp3、B.mp3、key.json。使用 python3 -B studio/prepare_pair.py 目标新目录 原曲路径 新版路径 生成副本，需 FFmpeg。映射和母带仅留本机，不覆盖已有目录。准备后重启服务。选择记录按映射指纹隔离并追加到 SQLite comparisons 表，改选以最后一次为准。仅比较整首版本，不自动更新长期偏好。
+
+本地 /palms 提供独立三选试听，读取 pairs/palm-01/listen 中 A/B/C.mp3 和 key.json。三选和双选按实验 ID 及映射指纹分开存储。

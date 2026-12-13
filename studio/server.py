@@ -107,7 +107,8 @@ def export(events):
 def preference(db, pair, choice=None):
     db.execute('create table if not exists comparisons(pair text, choice text, stamp text default current_timestamp)')
     if choice is not None:
-        if choice not in ('A','B','both','neither'):
+        allowed = ('A','B','C','all','none') if pair.startswith('palm-01:') else ('A','B','both','neither')
+        if choice not in allowed:
             raise ValueError
         db.execute('insert into comparisons(pair,choice) values (?,?)',(pair,choice))
     row = db.execute('select choice from comparisons where pair=? order by rowid desc limit 1',(pair,)).fetchone()
@@ -133,6 +134,13 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.allowed():
             return self.send_error(403)
+        if self.path in ('/palms','/palms/choice'):
+            if not self.server.palms:
+                return self.send_error(404)
+            if self.path == '/palms':
+                return self.reply((HERE/'compare.html').read_text(),'text/html')
+            with closing(sqlite3.connect(self.server.db)) as db:
+                return self.reply(json.dumps(preference(db,self.server.palms)))
         if self.path in ('/compare','/choice'):
             if not self.server.pair:
                 return self.send_error(404)
@@ -157,6 +165,8 @@ class Handler(BaseHTTPRequestHandler):
         sample = re.fullmatch('/sample/([A-Z0-9]+)',self.path)
         if sample:
             p = self.server.samples.get(sample[1])
+        if self.server.palms and self.path in ('/palms/A','/palms/B','/palms/C'):
+            p = self.server.palm_dir / (self.path[-1]+'.mp3')
         if self.server.pair and self.path in ('/blind/A','/blind/B'):
             p = self.server.blind / (self.path[-1]+'.mp3')
         if not p or not p.is_file():
@@ -181,7 +191,7 @@ class Handler(BaseHTTPRequestHandler):
                 pass
 
     def do_POST(self):
-        if not self.allowed() or self.path not in ('/events','/choice') or self.headers.get('Content-Type')!='application/json':
+        if not self.allowed() or self.path not in ('/events','/choice','/palms/choice') or self.headers.get('Content-Type')!='application/json':
             return self.send_error(403)
         try:
             length=int(self.headers['Content-Length'])
@@ -189,10 +199,11 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError
             with closing(sqlite3.connect(self.server.db)) as db, db:
                 data=json.loads(self.rfile.read(length))
-                if self.path == '/choice':
-                    if not self.server.pair or not data['choice']:
+                if self.path in ('/choice','/palms/choice'):
+                    pair=self.server.palms if self.path=='/palms/choice' else self.server.pair
+                    if not pair or not data['choice']:
                         raise ValueError
-                    i=preference(db,self.server.pair,data['choice'])
+                    i=preference(db,pair,data['choice'])
                 else:
                     i=record(db,self.server.rows,data)
         except (ValueError,TypeError,AttributeError,KeyError,StopIteration,sqlite3.Error):
@@ -214,6 +225,10 @@ if __name__=='__main__':
     server.pair=None
     if all((server.blind/f).is_file() for f in ('A.mp3','B.mp3','key.json')):
         server.pair='p5-01:'+hashlib.sha256((server.blind/'key.json').read_bytes()).hexdigest()
+    server.palm_dir=args.data/'pairs/palm-01/listen'
+    server.palms=None
+    if all((server.palm_dir/f).is_file() for f in ('A.mp3','B.mp3','C.mp3','key.json')):
+        server.palms='palm-01:'+hashlib.sha256((server.palm_dir/'key.json').read_bytes()).hexdigest()
     server.db=args.data/'taste.sqlite3'
     with closing(sqlite3.connect(server.db)) as db:
         db.execute('create table if not exists events(id integer primary key,body text,stamp text default current_timestamp)')

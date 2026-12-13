@@ -20,13 +20,14 @@ def render(src, dst):
                         '-map_metadata','-1','-b:a','192k',str(dst)],check=True)
 
 
-def prepare(directory, original, alternate):
+def prepare(directory, *inputs):
+    if len(inputs) not in (2,3):
+        raise ValueError('expected two or three tracks')
     directory.mkdir(parents=True,exist_ok=False)
-    sources = [original, alternate]
-    if secrets.randbelow(2):
-        sources.reverse()
+    sources = list(inputs)
+    secrets.SystemRandom().shuffle(sources)
     mapping = {}
-    for label, src in zip('AB',sources):
+    for label, src in zip('ABC',sources):
         render(src, directory/(label+'.mp3'))
         mapping[label] = dict(file=src.name,sha256=hashlib.sha256(src.read_bytes()).hexdigest())
     with (directory/'key.json').open('x') as f:

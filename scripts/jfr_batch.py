@@ -7,6 +7,7 @@ import shutil
 import subprocess as sp
 import tempfile
 
+from jfr_youtube import write_copy
 from render_jfr_video import parse_timestamps
 
 HERE = Path(__file__).resolve().parent
@@ -85,6 +86,8 @@ def render(root, apply):
                 or [round(float(c["start_time"]) * 1000) for c in info["chapters"]] != starts
                 or audio_hash(audio) != audio_hash(result)):
             raise ValueError("Delivery verification failed")
+        write_copy(result, data)
+        targets += (out / "youtube-title.txt", out / "youtube-description.txt")
         if apply:
             backup = Path(tempfile.mkdtemp(prefix="previous.", dir=config))
             for target in targets:

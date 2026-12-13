@@ -19,3 +19,5 @@ python3 -B scripts/jfr_batch.py --apply /path/to/release-one /path/to/release-tw
 ```
 
 逐期处理，失败时停止。交付前抽查片头、曲名切换和片尾，确认文字无裁切、无突兀明暗块。提供视频与封面链接。禁止上传发布、删除素材、重做音乐或提交私人媒体。
+
+每期交付英文 YouTube 标题和说明，按本期地点、曲风和画面在 edition.json 填写 youtube_title、youtube_intro、youtube_tags。批量工具从成片章节自动补齐歌单。手动渲染后运行 python3 -B scripts/jfr_youtube.py 发行目录。将 output/youtube-title.txt 和 output/youtube-description.txt 链接发给用户，便于分别复制。不要代为发布。

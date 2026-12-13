@@ -66,8 +66,9 @@ def record(db, rows, data):
     kind = data['kind']
     if kind == 'clip':
         row = next(r for r in rows if r['n'] == data['n'])
-        a,b = data['a'],data['b']
-        if not (type(a) is type(b) is int and 0 <= a < b <= row['ms']):
+        a,b = data.get('a'),data.get('b')
+        if not row['ms'] or not ((a is None and b is None) or
+                (type(a) is type(b) is int and 0 <= a < b <= row['ms'])):
             raise ValueError
         data = dict(kind=kind,n=row['n'],a=a,b=b,sha=row['hash'],release=RID,
                     quote=data['quote'].strip(),uses=data['uses'],hypothesis=data.get('hypothesis',''))
@@ -93,7 +94,8 @@ def export(events):
     for e in events:
         lines.append(f"\n## #{e['id']} · {e['utc']} UTC")
         if e['kind']=='clip':
-            lines.extend([f"{e['release']} / {e['n']} · {e['a']}–{e['b']} ms · {', '.join(e['uses'])}",
+            span = '整曲' if e['a'] is None else f"{e['a']}–{e['b']} ms"
+            lines.extend([f"{e['release']} / {e['n']} · {span} · {', '.join(e['uses'])}",
                           '原话：'+e['quote'], '待验证：'+e['hypothesis']])
         else:
             lines.append(f"来源 #{e['parent']} · "+('撤回判断' if e['kind']=='withdraw' else

@@ -33,13 +33,16 @@ class TestStudio(unittest.TestCase):
                 db.execute('create table events(id integer primary key,body text,stamp text default current_timestamp)')
                 for a,b in [(-1,2),(4,4),(2,1001)]:
                     self.assertRaises(ValueError,record,db,rows,dict(clip,a=a,b=b))
+                note = dict(kind='clip', n=2, quote='0:35 贝斯', uses=[])
+                self.assertRaises(ValueError, record, db, rows, dict(note, a=10))
+                record(db, rows, note)
                 parent = record(db,rows,clip)
                 for change in ['A','B']:
                     record(db,rows,dict(kind='draft',parent=parent,change=change))
                 record(db,rows,dict(kind='withdraw',parent=parent))
             with closing(sqlite3.connect(path)) as db:
                 events = history(db)
-                self.assertEqual(len(events),4)
-                self.assertEqual([e['change'] for e in events[1:3]],['A','B'])
-                for term in ('原话','撤回判断','来源 #1','0–1000 ms'):
+                self.assertEqual(len(events),5)
+                self.assertEqual([e['change'] for e in events[2:4]],['A','B'])
+                for term in ('原话','撤回判断','来源 #2','整曲','0:35 贝斯','0–1000 ms'):
                     self.assertIn(term,export(events))

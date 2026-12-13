@@ -12,54 +12,54 @@ textarea{width:100%;resize:vertical;margin:6px 0 12px;background:#151b18}input{a
 <section><div class="art"><small>JFR &nbsp; / &nbsp; VOL. 01</small><i>Jazz<br>Night</i></div>
 <h1 id="title"></h1><small id="meta"></small><audio id="audio" preload="metadata"></audio>
 <input type="range" id="seek" min="0" value="0" step="1" aria-label="播放进度">
-<div class="row"><button id="play" class="primary">▶ 播放</button><button id="loop">循环片段</button><span id="clock"></span></div>
-<hr><h3>选取片段</h3><p id="hint"></p>
-<div class="row"><label>入点 / 秒<input id="start" type="number" step=".001" min="0"></label><label>出点 / 秒<input id="end" type="number" step=".001" min="0"></label></div>
-<div class="row" style="margin-top:12px"><button id="markA">当前设为入点</button><button id="markB">当前设为出点</button></div>
+<div class="row"><button id="play" class="primary">▶ 播放</button><span id="clock"></span></div>
+
+
+
 <details><summary>查看原始配方</summary><p id="recipe"></p></details>
 </section>
 <section><small class="gold">02 / LISTENING NOTES</small><h3 style="margin-top:14px">想保留什么？</h3>
-<div id="uses" class="wrap"></div><label>试听原话<textarea id="quote" rows="3" placeholder="记下这几秒打动你或想舍弃的细节…"></textarea></label>
-<button id="save" class="primary">保存片段与原话</button><hr><h3>片段与再试草稿</h3><div id="notes"></div></section></main><div role="status" id="notice"></div>
+<div id="uses" class="wrap"></div><label>试听原话<textarea id="quote" rows="3" placeholder="写下听感，时间可选，例如 0:35 的贝斯很舒服…"></textarea></label>
+<button id="save" class="primary">保存试听记录</button><hr><h3>试听记录与草稿</h3><div id="notes"></div></section></main><div role="status" id="notice"></div>
 <script>
 const $=id=>document.getElementById(id), audio=$('audio'), seek=$('seek')
-let rows,events,row,loop=false,timer
+let rows,events,row,stopAt=null,timer
 const fmt=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')
 function notify(msg){$('notice').textContent=msg;clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',3500)}
 function add(parent,tag,text,fn){const x=document.createElement(tag);x.textContent=text;if(fn)x.onclick=fn;parent.append(x);return x}
 for(const u of ['喜欢听','短片精华','长片入选','生成参考','仅作灵感']){
  const l=add($('uses'),'label',u),c=document.createElement('input');c.type='checkbox';c.value=u;l.prepend(c)
 }
-function segment(){return ['start','end'].map(id=>Math.round($(id).valueAsNumber*1000))}
-function valid(){const [a,b]=segment();return a>=0&&b>a&&b<=row.ms}
-function setLoop(on){loop=on;$('loop').classList.toggle('selected',on);$('loop').textContent=on?'停止循环':'循环片段'}
+
+
+
 function select(r){
  if(row&&$('quote').value&&!confirm('切换会丢弃尚未保存的原话，继续吗？'))return
- row=r;audio.pause();setLoop(false);audio.removeAttribute('src');if(r.ms)audio.src='/audio/'+r.n;audio.load()
+ row=r;audio.pause();stopAt=null;audio.removeAttribute('src');if(r.ms)audio.src='/audio/'+r.n;audio.load()
  $('quote').value='';document.querySelectorAll(':checked').forEach(c=>c.checked=false)
  $('title').textContent=r.title;$('meta').textContent=r.source+' · '+(r.model||'本地录音')+' · 专辑时间 '+r.time
- $('hint').textContent=!r.ms?'待关联本地音频':r.ref?'00:35–01:00 为生产参考段，尚未标记为喜欢。':'播放时设置入点和出点，或直接输入秒数。'
+
  $('recipe').textContent=[r.prompt||'原始 Prompt 未记录',r.limits].filter(Boolean).join('\n')
- $('start').value=r.ref?.start_sec||0;$('end').value=r.ref?+ $('start').value+r.ref.duration_sec:Math.min(25,r.ms/1000)
+
  seek.max=r.ms;seek.value=0
- for(const id of ['save','play','loop','seek','markA','markB','start','end'])$(id).disabled=!r.ms
+ for(const id of ['save','play','seek'])$(id).disabled=!r.ms
  Array.from($('list').children).forEach((b,i)=>b.classList.toggle('selected',rows[i]===r))
  tick();notes()
 }
 function tick(){
- if(loop&&valid()&&audio.currentTime*1000>=segment()[1])audio.currentTime=segment()[0]/1000
+ if(stopAt!==null&&audio.currentTime>=stopAt){audio.pause();stopAt=null}
  seek.value=Math.round(audio.currentTime*1000);$('clock').textContent=fmt(+seek.value)+' / '+fmt(row.ms)
 }
 function play(){audio.play().catch(()=>notify('播放失败，请检查音频文件'))}
 audio.ontimeupdate=tick;audio.onplay=()=>$('play').textContent='Ⅱ 暂停';audio.onpause=()=>$('play').textContent='▶ 播放'
-audio.onended=()=>{if(loop&&valid()){audio.currentTime=segment()[0]/1000;play()}}
-seek.oninput=()=>{setLoop(false);audio.currentTime=seek.value/1000}
+
+seek.oninput=()=>{stopAt=null;audio.currentTime=seek.value/1000}
 $('play').onclick=()=>audio.paused?play():audio.pause()
-$('loop').onclick=()=>{if(loop)return setLoop(false);if(!valid())return notify('请检查入点和出点');audio.currentTime=segment()[0]/1000;setLoop(true);play()}
-for(const [btn,id] of [['markA','start'],['markB','end']]){
- $(btn).onclick=()=>{setLoop(false);$(id).value=audio.currentTime.toFixed(3)}
- $(id).oninput=()=>setLoop(false)
-}
+
+
+
+
+
 async function state(){const d=await(await fetch('/state')).json();rows=d.rows;events=d.events}
 async function save(data){
  try{
@@ -69,23 +69,23 @@ async function save(data){
  }catch{notify('保存失败，请检查输入和本地服务')}
 }
 $('save').onclick=async()=>{
- if(!valid()||!$('quote').value.trim())return notify('请检查选段并填写试听原话')
- const [a,b]=segment()
- if(await save({kind:'clip',n:row.n,a,b,quote:$('quote').value,uses:Array.from(document.querySelectorAll(':checked'),c=>c.value)})){
+ if(!$('quote').value.trim())return notify('请填写试听原话')
+
+ if(await save({kind:'clip',n:row.n,quote:$('quote').value,uses:Array.from(document.querySelectorAll(':checked'),c=>c.value)})){
  $('quote').value='';document.querySelectorAll(':checked').forEach(c=>c.checked=false)}
 }
 function notes(){
  const box=$('notes');box.replaceChildren()
  for(const c of events.filter(e=>e.kind==='clip'&&e.n===row.n).reverse()){
  const card=add(box,'article',''),children=events.filter(e=>e.parent===c.id), withdrawn=children.some(e=>e.kind==='withdraw')
- add(card,'small','#'+c.id+' · '+c.a/1000+'–'+c.b/1000+'s '+(withdrawn?' · 已撤回':''))
+ add(card,'small','#'+c.id+' · '+(c.a==null?'整曲':c.a/1000+'–'+c.b/1000+'s')+(withdrawn?' · 已撤回':''))
  add(card,'p',c.uses.join(' · '));add(card,'p',c.quote)
- if(c.sha===row.hash)add(card,'button','复听',()=>{$('start').value=c.a/1000;$('end').value=c.b/1000;setLoop(false);$('loop').click()})
+ if(c.sha===row.hash)add(card,'button','复听',()=>{stopAt=c.b==null?null:c.b/1000;audio.currentTime=(c.a??0)/1000;play()})
  else add(card,'p','原音频待关联')
  for(const d of children.filter(e=>e.kind==='draft'))add(card,'p','#'+d.id+' 草稿 · 继承 #'+c.id+'\n保留：'+(d.keep||'未指定')+'\n改变：'+d.change)
  if(withdrawn)continue
- const form=add(card,'details','');add(form,'summary','基于此片段再试')
- add(form,'p','继承来源片段 #'+c.id+' 与上次评价，仅保存草稿。')
+ const form=add(card,'details','');add(form,'summary','基于这条记录再试')
+ add(form,'p','继承试听记录 #'+c.id+' 与上次评价，仅保存草稿。')
  const keep=add(form,'textarea',''),change=add(form,'textarea','');keep.placeholder='保留哪些元素';change.placeholder='下一轮改变什么'
  add(form,'button','保存草稿',()=>change.value.trim()?save({kind:'draft',parent:c.id,keep:keep.value,change:change.value}):notify('请填写变化项'))
  add(card,'button','撤回判断',()=>confirm('保留证据和旧草稿，撤回这条判断？')&&save({kind:'withdraw',parent:c.id}))
@@ -97,6 +97,6 @@ state().then(()=>{
  for(const r of rows){const b=add($('list'),'button','',()=>select(r));b.className='track';add(b,'small',String(r.n).padStart(2,'0'));add(b,'span',r.title);add(b,'small',r.ms?fmt(r.ms):'待关联')}
  const last=events[events.length-1],clip=last?.parent?events.find(e=>e.id===last.parent):last
  select(rows.find(r=>r.n===clip?.n)||rows.find(r=>r.ms)||rows[0])
- if(clip&&row.hash===clip.sha){$('start').value=clip.a/1000;$('end').value=clip.b/1000;audio.currentTime=clip.a/1000}
+
 }).catch(()=>notify('读取失败，请检查本地服务'))
 </script></html>

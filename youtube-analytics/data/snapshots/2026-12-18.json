@@ -1,0 +1,188 @@
+{
+  "snapshot_date": "2026-12-18",
+  "generated_at_utc": "2026-12-18T05:12:28.306013+00:00",
+  "channel": {
+    "channel_id": "UCnR_6qn5xujg0K_Gp1mnzow",
+    "title": "Jazz For Real",
+    "published_at": "2026-12-12T15:03:02.492486Z",
+    "subscriber_count": 12,
+    "view_count": 287,
+    "video_count": 6
+  },
+  "videos": [
+    {
+      "video_id": "skLcSJjX5TQ",
+      "title": "Jazz & Wine 🍷 | Cozy Latin Jazz for Dinner, Cooking & Unwinding",
+      "published_at": "2026-12-17T13:22:22Z",
+      "privacy_status": "public",
+      "duration_sec": 4293,
+      "tags": [],
+      "thumbnail_url": "https://i.ytimg.com/vi/skLcSJjX5TQ/hqdefault.jpg",
+      "public_views": 4,
+      "public_likes": 0,
+      "public_comments": 0,
+      "analytics_lifetime": {},
+      "analytics_l7d": {},
+      "traffic_sources_lifetime": {},
+      "studio_csv": {}
+    },
+    {
+      "video_id": "RojD82N33ak",
+      "title": "Jazz at Home in Bergen, Norway 🌧️ | Cozy Rainy-Window Chamber Jazz for Reading & Unwinding",
+      "published_at": "2026-12-16T15:25:01Z",
+      "privacy_status": "public",
+      "duration_sec": 2412,
+      "tags": [],
+      "thumbnail_url": "https://i.ytimg.com/vi/RojD82N33ak/hqdefault.jpg",
+      "public_views": 161,
+      "public_likes": 3,
+      "public_comments": 0,
+      "analytics_lifetime": {},
+      "analytics_l7d": {},
+      "traffic_sources_lifetime": {},
+      "studio_csv": {}
+    },
+    {
+      "video_id": "Jt7JqJXa6SU",
+      "title": "Jazz in the Morning in Bergen, Norway 🌫️ | Soft Chamber Jazz for Slow Mornings & Focus",
+      "published_at": "2026-12-16T14:22:42Z",
+      "privacy_status": "public",
+      "duration_sec": 2390,
+      "tags": [],
+      "thumbnail_url": "https://i.ytimg.com/vi/Jt7JqJXa6SU/hqdefault.jpg",
+      "public_views": 23,
+      "public_likes": 0,
+      "public_comments": 0,
+      "analytics_lifetime": {},
+      "analytics_l7d": {},
+      "traffic_sources_lifetime": {},
+      "studio_csv": {}
+    },
+    {
+      "video_id": "MTDOMP8Idko",
+      "title": "Jazz by Moonlight in Stavanger, Norway 🌕 | Deep Nocturnal Chamber Jazz for Late Nights",
+      "published_at": "2026-12-14T16:14:01Z",
+      "privacy_status": "public",
+      "duration_sec": 2404,
+      "tags": [],
+      "thumbnail_url": "https://i.ytimg.com/vi/MTDOMP8Idko/hqdefault.jpg",
+      "public_views": 38,
+      "public_likes": 0,
+      "public_comments": 0,
+      "analytics_lifetime": {
+        "views": 23,
+        "estimatedMinutesWatched": 163,
+        "averageViewDuration": 370,
+        "averageViewPercentage": 15.43,
+        "likes": 0,
+        "comments": 0,
+        "shares": 1,
+        "subscribersGained": 0,
+        "subscribersLost": 0
+      },
+      "analytics_l7d": {
+        "views": 23,
+        "estimatedMinutesWatched": 163,
+        "averageViewDuration": 370,
+        "averageViewPercentage": 15.43,
+        "likes": 0,
+        "comments": 0,
+        "shares": 1,
+        "subscribersGained": 0,
+        "subscribersLost": 0
+      },
+      "traffic_sources_lifetime": {
+        "RELATED_VIDEO": 13,
+        "SUBSCRIBER": 5,
+        "YT_CHANNEL": 3,
+        "NO_LINK_OTHER": 1,
+        "YT_SEARCH": 1
+      },
+      "studio_csv": {}
+    },
+    {
+      "video_id": "ODIg2_Bq13c",
+      "title": "Jazz Soul in Gran Canaria, Spain 🌊 | Soul Jazz & Desert Grooves for Driving and Unwinding",
+      "published_at": "2026-12-13T12:27:30Z",
+      "privacy_status": "public",
+      "duration_sec": 2452,
+      "tags": [],
+      "thumbnail_url": "https://i.ytimg.com/vi/ODIg2_Bq13c/hqdefault.jpg",
+      "public_views": 40,
+      "public_likes": 0,
+      "public_comments": 0,
+      "analytics_lifetime": {
+        "views": 38,
+        "estimatedMinutesWatched": 61,
+        "averageViewDuration": 148,
+        "averageViewPercentage": 6.05,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "subscribersGained": 0,
+        "subscribersLost": 0
+      },
+      "analytics_l7d": {
+        "views": 38,
+        "estimatedMinutesWatched": 61,
+        "averageViewDuration": 148,
+        "averageViewPercentage": 6.05,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "subscribersGained": 0,
+        "subscribersLost": 0
+      },
+      "traffic_sources_lifetime": {
+        "SUBSCRIBER": 18,
+        "YT_SEARCH": 8,
+        "YT_CHANNEL": 7,
+        "RELATED_VIDEO": 2,
+        "YT_OTHER_PAGE": 2,
+        "NO_LINK_OTHER": 1
+      },
+      "studio_csv": {}
+    },
+    {
+      "video_id": "vpMskeThMZA",
+      "title": "Late Night Jazz in Bergen, Norway 🌙  | Relaxing Jazz for Reading, Working & Unwinding",
+      "published_at": "2026-12-12T16:39:46Z",
+      "privacy_status": "public",
+      "duration_sec": 2437,
+      "tags": [],
+      "thumbnail_url": "https://i.ytimg.com/vi/vpMskeThMZA/hqdefault.jpg",
+      "public_views": 28,
+      "public_likes": 4,
+      "public_comments": 0,
+      "analytics_lifetime": {
+        "views": 27,
+        "estimatedMinutesWatched": 97,
+        "averageViewDuration": 125,
+        "averageViewPercentage": 5.15,
+        "likes": 4,
+        "comments": 0,
+        "shares": 1,
+        "subscribersGained": 3,
+        "subscribersLost": 0
+      },
+      "analytics_l7d": {
+        "views": 27,
+        "estimatedMinutesWatched": 97,
+        "averageViewDuration": 125,
+        "averageViewPercentage": 5.15,
+        "likes": 4,
+        "comments": 0,
+        "shares": 1,
+        "subscribersGained": 3,
+        "subscribersLost": 0
+      },
+      "traffic_sources_lifetime": {
+        "NO_LINK_OTHER": 14,
+        "YT_CHANNEL": 10,
+        "YT_OTHER_PAGE": 2,
+        "YT_SEARCH": 1
+      },
+      "studio_csv": {}
+    }
+  ]
+}

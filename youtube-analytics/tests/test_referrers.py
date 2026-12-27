@@ -25,6 +25,7 @@ class ReferrerTests(unittest.TestCase):
         self.assertEqual((result["start"], result["end"]), ("2026-12-16", "2026-12-22"))
         self.assertTrue(result["mature"])
         self.assertEqual(len(result["sources"]), 1)
+        self.assertEqual(self.query.call_args.kwargs["maxResults"], 25)
         self.assertEqual(self.query.call_args.kwargs["filters"],
                          "video==target;insightTrafficSourceType==RELATED_VIDEO")
 

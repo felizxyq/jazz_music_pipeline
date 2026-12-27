@@ -14,7 +14,7 @@ def query(api, vid, start, end, detail):
                 metrics="views,estimatedMinutesWatched", sort="-views",
                 dimensions="insightTrafficSourceType", filters=f"video=={vid}")
     if detail:
-        args.update(dimensions="insightTrafficSourceDetail", maxResults=50)
+        args.update(dimensions="insightTrafficSourceDetail", maxResults=25)
         args["filters"] += ";insightTrafficSourceType==RELATED_VIDEO"
     return api.reports().query(**args).execute(num_retries=2).get("rows") or []
 
@@ -133,7 +133,7 @@ def report(snapshot, tags_path):
             watch[group] += s["minutes"]
             pairs.append((s["minutes"], key, name, s["views"], group))
     lines.extend(["", "#### 假设：同一外部频道的动漫封面视频能为至少两条 JFR 作品带来推荐播放", "",
-                  "仅看首周窗口成熟的作品，每条取播放量前 50 个来源。风格按来源视频逐条标注，"
+                  "仅看首周窗口成熟的作品，每条取播放量前 25 个来源。风格按来源视频逐条标注，"
                   "不由标题猜测。下表仅反映已识别来源，不能证明封面导致推荐。", ""])
     hits = [c for c in anime if len(anime[c]) >= 2]
     lines.append("观察到重复来源频道数：" + str(len(hits)) if hits else

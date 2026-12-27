@@ -20,6 +20,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import retention
+import referrers
+
 import pandas as pd
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
@@ -184,6 +187,7 @@ def fetch_channel_and_videos(yt_data) -> tuple[dict[str, Any], list[dict[str, An
                     "published_at": snip.get("publishedAt", ""),
                     "privacy_status": v.get("status", {}).get("privacyStatus", ""),
                     "duration_sec": dur_sec,
+                    "chapter_starts_sec": retention.chapters(snip.get("description", ""), dur_sec),
                     "tags": snip.get("tags", []),
                     "thumbnail_url": snip.get("thumbnails", {})
                     .get("high", {})
@@ -395,6 +399,9 @@ def main() -> None:
     recent_vids = [v["video_id"] for v in videos[:60]]
     traffic_map = query_traffic_sources(yt_analytics, recent_vids, channel_start, end_date)
 
+    print("Fetching first-week suggested-video sources...")
+    catalog = referrers.attach(yt_analytics, yt_data, videos, dt.datetime.now(dt.timezone.utc))
+
     studio_csv = load_studio_csv_exports()
     if studio_csv:
         print(f"Merged Studio CSV metrics for {len(studio_csv)} videos.")
@@ -402,6 +409,8 @@ def main() -> None:
     enriched_videos = []
     for v in videos:
         vid = v["video_id"]
+        if vid in recent_vids:
+            v["retention_lifetime"] = retention.collect(yt_analytics, v, channel_start, end_date)
         enriched_videos.append(
             {
                 **v,
@@ -417,6 +426,7 @@ def main() -> None:
         "generated_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
         "channel": channel_info,
         "videos": enriched_videos,
+        "suggested_catalog": catalog,
     }
 
     SNAPSHOT_DIR.mkdir(parents=True, exist_ok=True)

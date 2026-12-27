@@ -16,6 +16,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import retention
+import referrers
+
 import pandas as pd
 import requests
 
@@ -432,6 +435,9 @@ def main() -> None:
     if not rendered_any:
         lines.append("> 尚未在 `data/video_tags.csv` 填写策略标签，补齐后此处会自动生成各维度对比表。")
         lines.append("")
+
+    lines.extend(retention.report(latest["videos"]))
+    lines.extend(referrers.report(latest, DATA_DIR / "source_styles.csv"))
 
     # Part 2: Analysis & Insights
     lines.append("## 2. 分析与 Insights")

@@ -52,5 +52,5 @@ for c in batched(yt.channels,ids,'contentDetails'):
 samples=[]
 for v in batched(yt.videos,clips,'snippet,statistics,contentDetails'):
     s=v['snippet']
-    samples.append(dict(id=v['id'],channel=s['channelId'],name=s['channelTitle'],title=s['title'],date=s['publishedAt'],seconds=parse_iso_duration(v['contentDetails']['duration']),views=int(v['statistics'].get('viewCount',0))))
+    samples.append(dict(id=v['id'],channel=s['channelId'],name=s['channelTitle'],title=s['title'],date=s['publishedAt'],seconds=parse_iso_duration(v['contentDetails'].get('duration','')),views=int(v['statistics'].get('viewCount',0))))
 Path('all_siblings.json').write_text(json.dumps(samples,ensure_ascii=False))

@@ -18,6 +18,7 @@ from typing import Any
 
 import retention
 import referrers
+import reach
 
 import pandas as pd
 import requests
@@ -269,9 +270,9 @@ def build_insights(df: pd.DataFrame) -> list[str]:
         if q_fix:
             insights.append(f"- **🔧 待整体优化（低 CTR + 低留存）**：{'; '.join(q_fix[:5])}")
     else:
-        insights.append("### 包装力 × 留存力诊断（当前缺少 Studio CTR CSV，先用「推荐流量占比 × AVD」替代）")
+        insights.append("### 包装力 × 留存力诊断（累计 CTR 样本不足，暂用「推荐流量占比 × AVD」替代）")
         insights.append(
-            "- 💡 **解锁完整 CTR 诊断**：从 YouTube Studio → 数据分析 → 高级模式 导出 CSV 放到 `data/studio_exports/` 即可自动合并。"
+            "- 近 28 天曝光和 CTR 见自动报表，未与累计观看混算。"
         )
         valid = df[df["views_life"] > 0].copy()
         if not valid.empty:
@@ -412,7 +413,7 @@ def main() -> None:
         short_title = r["title"][:34] + ("…" if len(r["title"]) > 34 else "")
         series = r["series"] or "-"
         lines.append(
-            f"| {r['published_at']} | {fmt_num(r['age_days'])} | {series} | {short_title} | "
+            f"| {r['published_at']} | {fmt_num(r['age_days'])} | {series} | {short_title.replace(chr(124), chr(65372))} | "
             f"{fmt_num(r['views_life'])} | {fmt_num(r['views_l7d'])} | "
             f"{fmt_num(r['watch_hours_life'], 1)} | {fmt_mmss(r['avd_sec'])} | "
             f"{fmt_pct(r['avp_pct'])} | {fmt_num(r['impressions'])} | "
@@ -420,6 +421,7 @@ def main() -> None:
         )
     lines.append("")
 
+    lines.extend(reach.render(latest))
     # Strategy dimension tables
     lines.append("### 1.3 策略维度对比")
     lines.append("")

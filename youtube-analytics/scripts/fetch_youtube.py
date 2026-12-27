@@ -22,6 +22,7 @@ from typing import Any
 
 import retention
 import referrers
+import reach
 
 import pandas as pd
 from google.auth.transport.requests import Request
@@ -421,12 +422,19 @@ def main() -> None:
             }
         )
 
+    try:
+        reach_info = reach.collect(creds, SNAPSHOT_DIR / "reach", channel_info["channel_id"],
+                                   enriched_videos, dt.datetime.now(reach.PT).date())
+    except Exception as exc:
+        reach_info = {"error": reach.safe_error(exc)}
+    print("Reach:", reach_info)
     snapshot = {
         "snapshot_date": end_date,
         "generated_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
         "channel": channel_info,
         "videos": enriched_videos,
         "suggested_catalog": catalog,
+        "reach": reach_info,
     }
 
     SNAPSHOT_DIR.mkdir(parents=True, exist_ok=True)

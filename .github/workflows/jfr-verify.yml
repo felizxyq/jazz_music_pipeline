@@ -1,0 +1,38 @@
+name: JFR one-off analytics check
+on:
+  push:
+    branches: [jfr-cohort-1227]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: youtube-analytics
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt imageio-ffmpeg numpy scipy
+      - name: Check public long-form music samples
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python scripts/check_market.py
+      - name: Inspect public thumbnail styles and measure project audio locally
+        run: python scripts/check_market.py --local
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jfr-check
+          retention-days: 1
+          path: |
+            youtube-analytics/all_siblings.json
+            youtube-analytics/audio.json
+            youtube-analytics/thumbs/*
+

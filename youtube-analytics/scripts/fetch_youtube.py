@@ -442,6 +442,12 @@ def main() -> None:
     out_path.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Saved snapshot: {out_path}")
 
+    try:
+        import audience_sources
+        audience_sources.update(yt_data, creds, snapshot, SNAPSHOT_DIR)
+    except Exception as exc:
+        print("Public metadata refresh deferred:", type(exc).__name__)
+
     added = sync_video_tags_csv(videos)
     print(f"Synced {TAGS_CSV.name}: {added} new video(s) appended.")
 

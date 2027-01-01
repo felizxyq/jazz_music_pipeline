@@ -33,6 +33,14 @@ jobs:
           snap=json.loads(sorted(path.glob('????-??-??.json'))[-1].read_text())
           creds=yt.build_credentials()
           sources.update(yt.build('youtube','v3',credentials=creds),creds,snap,path)
+          import reach
+          from google.auth.transport.requests import AuthorizedSession
+          with AuthorizedSession(creds) as session:
+              jobs=[j for j in reach.pages(session,'jobs','jobs') if j.get('reportTypeId')==sources.SOURCE_REPORT and not j.get('expireTime')]
+              if not jobs:
+                  raise RuntimeError('Traffic report not provisioned')
+              ready=next(reach.pages(session,'jobs/'+jobs[0]['id']+'/reports','reports'),None)
+              print('Traffic report state:', 'available' if ready else 'pending')
           assert (path/'public_metadata/source_public.json').exists()
           PY
       - name: Save public fields only
